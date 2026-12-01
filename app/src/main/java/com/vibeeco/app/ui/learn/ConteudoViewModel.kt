@@ -37,7 +37,7 @@ class ConteudoViewModel : ViewModel() {
         viewModelScope.launch {
             carregando = true
             try {
-                // A API retorna ApiResponse<ListaConteudoWrapper>
+                // A API retorna ApiResponse<List<ConteudoApiDto>> (response já é a lista)
                 val resposta = try {
                     api.listarConteudos(Session.userId)
                 } catch (e: HttpException) {
@@ -45,7 +45,7 @@ class ConteudoViewModel : ViewModel() {
                     throw e
                 }
 
-                val lista = resposta.response?.response.orEmpty()
+                val lista = resposta.response.orEmpty()
 
                 artigos = lista.map { it.paraArtigo() }
                 lidos = lista.filter { it.concluido.paraBool() }.map { (it.id ?: 0).toString() }.toSet()
