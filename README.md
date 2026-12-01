@@ -24,3 +24,12 @@ Perfil → Alterar senha | Sair
 - ui/auth      Splash, Onboarding, Login, Esqueci a senha, Código, Nova senha
 - ui/home, challenges, ranking, learn, profile
 - ui/components, ui/theme
+
+## Rodando no celular de verdade (cabo USB)
+
+O app escolhe o endereço da API sozinho: no emulador usa `10.0.2.2`; no celular usa `localhost` via túnel do adb.
+
+1. No celular, ative **Opções do desenvolvedor → Depuração USB** e conecte o cabo ao computador.
+2. Confirme que o aparelho aparece com `adb devices`.
+3. Suba o back-end (porta 8080) e rode: `adb reverse tcp:8080 tcp:8080`
+4. Instale e abra o app. Se desconectar o cabo ou reiniciar o celular, repita o passo 3.
