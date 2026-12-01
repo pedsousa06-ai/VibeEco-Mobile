@@ -239,7 +239,7 @@ private fun DesafioCard(
 
                 if (d.participando) {
                     Medidor(
-                        "Seu progresso", "${d.progresso}%", d.progresso / 100f,
+                        if (d.aguardando) "Aguardando os demais" else "Seu progresso", "${d.progresso}%", d.progresso / 100f,
                         cores = listOf(Color(0xFF0F6B34), Color(0xFF1FA856)),
                     )
                 }

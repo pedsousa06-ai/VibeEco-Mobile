@@ -48,7 +48,13 @@ data class Article(
     val minutes: Int,
     val points: Int = 10,
     val quiz: List<QuizQuestion> = emptyList(),
+    val img: String? = null,
+    val iniciado: Boolean = false,
+    val qtdeAnexos: Int = 0,
+    val anexos: List<Anexo> = emptyList(),
 )
+
+data class Anexo(val nome: String, val url: String)
 
 data class Mission(
     val id: String,

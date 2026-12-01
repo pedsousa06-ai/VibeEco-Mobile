@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -273,6 +274,20 @@ private fun Revisao(
                     lineHeight = 25.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
+            }
+
+            // Anexos do conteúdo (PDF, imagens, links...): abre no navegador/leitor do celular
+            if (article.anexos.isNotEmpty()) {
+                val abrirLink = LocalUriHandler.current
+                Text("Anexos", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+                article.anexos.forEach { anexo ->
+                    OutlinedButton(
+                        onClick = { try { abrirLink.openUri(anexo.url) } catch (e: Exception) { } },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("📎  ${anexo.nome}", maxLines = 2)
+                    }
+                }
             }
 
             // ✅ Se tiver quiz, mostra o botão do quiz.

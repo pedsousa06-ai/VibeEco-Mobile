@@ -141,7 +141,7 @@ fun DesafioDetalheScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Você cumpriu este desafio?",
+                        text = if (d.aguardando) "Aguardando os demais" else "Você cumpriu este desafio?",
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 18.sp,
                         color = TextMain,
@@ -183,6 +183,19 @@ fun DesafioDetalheScreen(
                             Text("Desafio concluído!", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF92400E))
                             Text("Você ganhou ${d.mc} MC.", fontSize = 14.sp, color = Color(0xFF92400E), textAlign = TextAlign.Center)
                         }
+                    } else if (d.aguardando) {
+                        Text(
+                            text = "Você já fez a sua parte! A recompensa de ${d.mc} MC sai quando " +
+                                (if (d.meta != null && d.meta > 0) "a meta do grupo (${d.meta} pessoas)" else "todos os participantes") +
+                                " concluírem o desafio.",
+                            fontSize = 14.sp,
+                            color = Color(0xFF92400E),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color(0xFFFFF7E6), RoundedCornerShape(10.dp))
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                        )
                     } else if (d.participando) {
                         BotaoDesafio(
                             texto = if (ocupado) "Enviando…" else "Sim, cumpri o desafio",
