@@ -155,6 +155,8 @@ data class GanhosPeriodo(val xp: Int = 0, val mc: Int = 0, val missoes: Int = 0)
 /** Tudo que a tela de perfil mostra além dos dados pessoais. É preenchido por carregarPerfilDaApi(). */
 object PerfilDados {
     var xpTotal by mutableStateOf(0)
+    /** número do nível vindo da API (1 a 50); null enquanto o perfil não carregou */
+    var nivelNumero by mutableStateOf<Int?>(null)
     var posicao by mutableStateOf<Int?>(null)
     var totalParticipantes by mutableStateOf(0)
     var ganhos by mutableStateOf<Map<String, GanhosPeriodo>>(emptyMap())

@@ -35,6 +35,7 @@ import com.composables.icons.lucide.*
 import com.vibeeco.app.data.*
 import com.vibeeco.app.data.api.model.ConquistaInicioDto
 import com.vibeeco.app.data.api.model.ConteudoInicioDto
+import com.vibeeco.app.data.api.paraBool
 import com.vibeeco.app.data.api.model.UsuarioInicioDto
 import com.vibeeco.app.ui.components.*
 import com.vibeeco.app.ui.theme.*
@@ -65,6 +66,7 @@ private fun formatarNumero(valor: Any?): String = when (valor) {
 fun HomeScreen(
     usuario: UsuarioInicioDto?,
     streak: Int,
+    semana: List<Boolean>,
     desafios: List<Challenge>,
     missoes: List<MissaoUi>,
     conteudos: List<ConteudoInicioDto>,
@@ -167,7 +169,7 @@ fun HomeScreen(
 
         // ---------- OFENSIVA ----------
         item(key = "streak") {
-            StreakCard(streak = streak, modifier = Modifier.padding(horizontal = 16.dp))
+            StreakCard(streak = streak, semana = semana, modifier = Modifier.padding(horizontal = 16.dp))
         }
 
         // ---------- MISSÕES ----------
@@ -270,7 +272,7 @@ fun HomeScreen(
                                         ) {
                                             Icon(Lucide.BookOpen, null, tint = GreenOnContainer, modifier = Modifier.size(12.dp))
                                             Spacer(Modifier.width(4.dp))
-                                            Text("Aprender", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = GreenOnContainer)
+                                            Text(if (conteudo.iniciado.paraBool()) "Em andamento" else "Aprender", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = GreenOnContainer)
                                         }
                                     }
                                     conteudo.qtdeXp?.let {
@@ -535,11 +537,10 @@ private fun HomeHeader(
 // =====================================================================
 
 @Composable
-private fun StreakCard(streak: Int, modifier: Modifier = Modifier) {
+private fun StreakCard(streak: Int, semana: List<Boolean>, modifier: Modifier = Modifier) {
     val cinzaClaro = Color(0xFFF3F4F6)
     val dias = listOf("S", "T", "Q", "Q", "S", "S", "D")
     val hojeIdx = LocalDate.now().dayOfWeek.value - 1
-    val diasAtivosNaSemana = streak.coerceAtMost(hojeIdx + 1)
 
     VibeCard(modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp)) {
@@ -557,7 +558,7 @@ private fun StreakCard(streak: Int, modifier: Modifier = Modifier) {
                     Text("Ofensiva diária", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextMain)
                     Text(
                         if (streak > 0) "Continue assim para manter a sequência"
-                        else "Complete um desafio hoje para começar",
+                        else "Conclua uma missão ou conteúdo hoje para começar",
                         fontSize = 12.sp, color = TextMuted
                     )
                 }
@@ -576,7 +577,7 @@ private fun StreakCard(streak: Int, modifier: Modifier = Modifier) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 dias.forEachIndexed { index, letra ->
                     val ehHoje = index == hojeIdx
-                    val ativo = index <= hojeIdx && index > hojeIdx - diasAtivosNaSemana
+                    val ativo = semana.getOrElse(index) { false }
 
                     Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(

@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vibeeco.app.data.Anexo
 import com.vibeeco.app.data.Article
 import com.vibeeco.app.data.Session
 import com.vibeeco.app.data.api.RetrofitClient
@@ -58,6 +59,26 @@ class ConteudoViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Abre o conteúdo no servidor: traz os anexos e registra que o usuário começou a ler
+     * (o status passa de "Novo" para "Em andamento", igual ao site).
+     */
+    fun abrir(idArtigo: String) {
+        val id = idArtigo.toIntOrNull() ?: return
+        viewModelScope.launch {
+            try {
+                val dto = api.obterConteudo(id, Session.userId).response ?: return@launch
+                val anexos = dto.anexos.orEmpty().mapNotNull { a ->
+                    val url = a.url?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                    Anexo(nome = a.nome?.takeIf { it.isNotBlank() } ?: "Anexo", url = url)
+                }
+                artigos = artigos.map { if (it.id == idArtigo) it.copy(anexos = anexos, qtdeAnexos = anexos.size, iniciado = true) else it }
+            } catch (e: Exception) {
+                // sem anexos na tela; a leitura continua normalmente
+            }
+        }
+    }
+
     fun iniciarLeitura() {
         inicioLeitura = System.currentTimeMillis()
     }
@@ -87,5 +108,8 @@ class ConteudoViewModel : ViewModel() {
         category = categoriaDe(categoria),
         minutes = duracaoLeitura ?: 1,
         points = qtdeXp ?: 0,
+        img = img?.takeIf { it.isNotBlank() },
+        iniciado = iniciado.paraBool() || concluido.paraBool(),
+        qtdeAnexos = qtdeAnexos ?: 0,
     )
 }

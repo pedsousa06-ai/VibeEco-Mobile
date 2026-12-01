@@ -331,8 +331,12 @@ fun VibeNavHost() {
                         onParticipar = { desafiosVm.participar(id) { msg -> if (msg != null) toast(msg) } },
                         onAbandonar = { desafioParaAbandonar = id },
                         onConcluir = {
-                            desafiosVm.concluir(id) { moedas, msg ->
-                                toast(msg ?: if (moedas > 0) "Desafio concluído! +$moedas MC" else "Desafio concluído!")
+                            desafiosVm.concluir(id) { moedas, aguardando, msg ->
+                                toast(msg ?: when {
+                                    aguardando -> "Você fez a sua parte! A recompensa sai quando a meta do grupo for batida."
+                                    moedas > 0 -> "Desafio concluído! +$moedas MC"
+                                    else -> "Desafio concluído!"
+                                })
                             }
                         },
                         ocupado = desafiosVm.ocupado,
@@ -402,7 +406,7 @@ fun VibeNavHost() {
                 LaunchedEffect(Unit) { if (!PerfilStore.daApi) try { carregarPerfilDaApi() } catch (e: Exception) { } }
                 val xp = if (PerfilStore.daApi) PerfilDados.xpTotal else vm.progress.points
                 val saldo = (xp - gasto).coerceAtLeast(0)
-                val nivel = xp / 100 + 1
+                val nivel = if (PerfilStore.daApi) (PerfilDados.nivelNumero ?: 1) else xp / 100 + 1
                 RecompensasScreen(
                     saldo = saldo, totalResgatado = gasto, nivelUsuario = nivel, recompensas = catalogoRecompensas, resgates = resgates,
                     onVoltar = { if (!nav.popBackStack(Routes.RANKING, false)) { nav.goToTab(Routes.RANKING) } },
@@ -427,7 +431,10 @@ fun VibeNavHost() {
             composable(Routes.ARTICLE, arguments = listOf(navArgument("id") { type = NavType.StringType })) { backStackEntry ->
                 val id = backStackEntry.arguments?.getString("id")
                 val article = conteudoVm.artigos.firstOrNull { it.id == id }
-                LaunchedEffect(id) { conteudoVm.iniciarLeitura() }
+                LaunchedEffect(id) {
+                    conteudoVm.iniciarLeitura()
+                    if (id != null) conteudoVm.abrir(id)
+                }
                 if (article != null) {
                     ArticleDetailScreen(
                         article = article, isRead = article.id in conteudoVm.lidos, onBack = { nav.popBackStack() },
@@ -447,7 +454,7 @@ fun VibeNavHost() {
             composable(Routes.PROFILE) {
                 val u = vm.user
                 if (u != null) {
-                    val nivel = "Nível ${vm.progress.points / 100 + 1}"
+                    val nivel = "Nível ${PerfilDados.nivelNumero ?: (vm.progress.points / 100 + 1)}"
                     LaunchedEffect(u.name, u.email, nivel) { PerfilStore.sincronizar(u.name, u.email, nivel) }
                     LaunchedEffect(Unit) {
                         try { carregarPerfilDaApi() } catch (e: Exception) { toast("Não foi possível carregar o perfil.") }

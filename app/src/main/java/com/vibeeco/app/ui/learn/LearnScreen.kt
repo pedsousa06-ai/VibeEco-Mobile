@@ -1,6 +1,9 @@
 package com.vibeeco.app.ui.learn
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -142,7 +145,17 @@ private fun ArticleCard(article: Article, read: Boolean, onClick: () -> Unit, mo
                 ),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(article.category.emoji, fontSize = 40.sp)
+                if (article.img != null) {
+                    // capa do conteúdo, no mesmo recorte do site (preenche a moldura sem distorcer)
+                    AsyncImage(
+                        model = article.img,
+                        contentDescription = article.title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.matchParentSize().clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
+                    )
+                } else {
+                    Text(article.category.emoji, fontSize = 40.sp)
+                }
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)) {
                     Text(article.category.label, color = MaterialTheme.colorScheme.onPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                 }
@@ -162,6 +175,18 @@ private fun ArticleCard(article: Article, read: Boolean, onClick: () -> Unit, mo
                         Icon(Lucide.Clock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("${article.minutes} min", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (article.qtdeAnexos > 0) {
+                            Spacer(Modifier.width(10.dp))
+                            Text("📎 ${article.qtdeAnexos}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        // Novo / Em andamento / Concluído (igual ao site)
+                        Text(
+                            if (read) "Concluído" else if (article.iniciado) "Em andamento" else "Novo",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (read) MaterialTheme.colorScheme.primary else if (article.iniciado) Color(0xFF92400E) else Color(0xFF075985),
+                        )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Lucide.Star, null, tint = GoldXP, modifier = Modifier.size(13.dp))

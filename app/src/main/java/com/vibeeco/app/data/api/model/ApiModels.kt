@@ -102,7 +102,8 @@ data class ConteudoInicioDto(
     @SerializedName("data_acesso") val dataAcesso: String? = null,
     @SerializedName("duracao_leitura", alternate = ["tempo_acesso_min"]) val duracaoLeitura: Int? = null,
     @SerializedName("categoria") val categoria: String? = null,
-    @SerializedName("img") val img: String? = null
+    @SerializedName("img") val img: String? = null,
+    @SerializedName("iniciado") val iniciado: Any? = null
 )
 
 data class OfensivaInicioDto(
@@ -380,7 +381,16 @@ data class ConteudoApiDto(
     @SerializedName("qtde_xp") val qtdeXp: Int? = null,
     @SerializedName("duracao_leitura") val duracaoLeitura: Int? = null,
     @SerializedName("categoria") val categoria: String? = null,
-    @SerializedName("concluido") val concluido: Any? = null
+    @SerializedName("concluido") val concluido: Any? = null,
+    @SerializedName("iniciado") val iniciado: Any? = null,
+    @SerializedName("qtde_anexos") val qtdeAnexos: Int? = null,
+    @SerializedName("anexos") val anexos: List<AnexoApiDto>? = null
+)
+
+data class AnexoApiDto(
+    @SerializedName("id_anexo") val id: Int? = null,
+    @SerializedName("nome_anexo") val nome: String? = null,
+    @SerializedName("endereco_url") val url: String? = null
 )
 
 data class ConcluirConteudoRequest(
@@ -442,7 +452,9 @@ data class StatusDesafioRequest(
 data class UsuarioDesafioResposta(
     @SerializedName("id") val id: Int? = null,
     @SerializedName("status") val status: String? = null,
-    @SerializedName("coins_ganhos") val coinsGanhos: Any? = null
+    @SerializedName("coins_ganhos") val coinsGanhos: Any? = null,
+    // desafio coletivo: o usuário fez a parte dele, mas a meta do grupo ainda não foi batida (sem recompensa)
+    @SerializedName("aguardando") val aguardando: Boolean? = null
 )
 
 

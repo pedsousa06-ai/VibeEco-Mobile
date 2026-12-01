@@ -26,7 +26,8 @@ class HomeViewModel : ViewModel() {
             val data: TelaInicioDto,
             val desafiosConvertidos: List<Challenge>,
             val missoesConvertidas: List<MissaoUi>,
-            val streakDias: Int
+            val streakDias: Int,
+            val semana: List<Boolean> = List(7) { false }
         ) : HomeUiState
 
         data class Error(
@@ -108,7 +109,8 @@ class HomeViewModel : ViewModel() {
                     data = dados,
                     desafiosConvertidos = desafios,
                     missoesConvertidas = missoes,
-                    streakDias = streak
+                    streakDias = streak,
+                    semana = semanaAtual(dados.ofensiva.orEmpty())
                 )
                 Log.d("VIBEECO_API", "Home carregada com sucesso!")
 
@@ -122,7 +124,6 @@ class HomeViewModel : ViewModel() {
     }
 
     private fun extrairStreak(dados: TelaInicioDto): Int {
-        val ofensivas = dados.ofensiva.orEmpty()
-        return ofensivas.count { it.statusOfensiva == 1 }
+        return calcularSequencia(dados.ofensiva.orEmpty())
     }
 }

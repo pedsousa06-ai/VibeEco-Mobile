@@ -149,6 +149,13 @@ interface VibeApiService {
     @GET("conteudoEducativo/usuario/{idUsuario}")
     suspend fun listarConteudos(@Path("idUsuario") idUsuario: Int): ApiResponse<List<ConteudoApiDto>>
 
+    // detalhe do conteúdo (com os anexos); também registra que o usuário abriu o conteúdo
+    @GET("conteudoEducativo/{id}/usuario/{idUsuario}")
+    suspend fun obterConteudo(
+        @Path("id") idConteudo: Int,
+        @Path("idUsuario") idUsuario: Int
+    ): ApiResponse<ConteudoApiDto>
+
     @POST("conteudoEducativo/{id}/usuario/{idUsuario}/concluir")
     suspend fun concluirConteudo(
         @Path("id") idConteudo: Int,

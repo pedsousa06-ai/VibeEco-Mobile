@@ -141,6 +141,7 @@ suspend fun carregarPerfilDaApi() {
     )
 
     PerfilDados.xpTotal = u.xp ?: 0
+    PerfilDados.nivelNumero = u.numeroLevel
     PerfilDados.posicao = p.ranking?.posicao
     PerfilDados.totalParticipantes = p.ranking?.total ?: 0
     PerfilDados.ganhos = p.desempenho.orEmpty().mapValues { (_, d) ->

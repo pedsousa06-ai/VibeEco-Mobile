@@ -51,6 +51,9 @@ data class Desafio(
 ) {
     val participando: Boolean get() = status == "EM_ANDAMENTO"
     val concluido: Boolean get() = status == "CONCLUIDO"
+
+    /** Coletivo: o usuário já fez a parte dele, mas a meta do grupo ainda não foi batida (sem recompensa). */
+    val aguardando: Boolean get() = participando && progresso >= 100
     val participacao: Int
         get() = if (meta == null || meta <= 0) 0 else (participantes * 100f / meta).toInt().coerceIn(0, 100)
 
@@ -188,18 +191,18 @@ class DesafiosViewModel : ViewModel() {
     }
 
     /** Marca o desafio como cumprido. A API paga as Moedas Verdes: onResultado recebe quantas foram. */
-    fun concluir(id: String, onResultado: (moedas: Int, erro: String?) -> Unit) {
+    fun concluir(id: String, onResultado: (moedas: Int, aguardando: Boolean, erro: String?) -> Unit) {
         val vinculo = buscar(id)?.idUsuarioDesafio ?: return
         if (ocupado) return
         ocupado = true
         viewModelScope.launch {
             try {
-                val ganhas = api.atualizarStatusDesafio(vinculo, StatusDesafioRequest("CONCLUIDO"))
-                    .response?.coinsGanhos.paraInt()
+                val resposta = api.atualizarStatusDesafio(vinculo, StatusDesafioRequest("CONCLUIDO")).response
+                val ganhas = resposta?.coinsGanhos.paraInt()
                 recarregarSemEstado()
-                onResultado(ganhas, null)
+                onResultado(ganhas, resposta?.aguardando == true, null)
             } catch (e: Exception) {
-                onResultado(0, mensagemDesafio(e, "Não foi possível concluir o desafio."))
+                onResultado(0, false, mensagemDesafio(e, "Não foi possível concluir o desafio."))
             } finally {
                 ocupado = false
             }

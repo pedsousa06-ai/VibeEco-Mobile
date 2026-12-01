@@ -62,6 +62,7 @@ fun HomeRoute(
             HomeScreen(
                 usuario = dados.usuario,
                 streak = currentState.streakDias,
+                semana = currentState.semana,
                 desafios = currentState.desafiosConvertidos,
                 missoes = currentState.missoesConvertidas,
                 conteudos = dados.conteudos.orEmpty(),
