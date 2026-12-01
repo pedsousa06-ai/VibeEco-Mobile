@@ -107,6 +107,7 @@ private fun HomePreview() = VibeTheme {
     HomeScreen(
         usuario = null,
         streak = 0,
+        semana = List(7) { false },
         desafios = emptyList<Challenge>(),
         missoes = emptyList<MissaoUi>(),
         conteudos = emptyList<ConteudoInicioDto>(),
